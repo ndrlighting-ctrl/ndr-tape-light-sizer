@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDR Tape Light Sizer v32 — No Pricing</title>
+<style>
+:root{--blue:#0046AD;--ink:#0f172a;--muted:#667085;--bg:#f6f7fb}
+*{box-sizing:border-box}
+body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);margin:0;color:var(--ink)}
+.wrap{max-width:1180px;margin:28px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #e7e9ef;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:16px;margin-bottom:14px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.header .left{display:flex;gap:12px;align-items:center}
+.logo{height:28px}
+.small{font-size:12px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.label{font-size:12px;color:#475467;margin-bottom:6px}
+.input,.select{width:100%;padding:10px 12px;border:1px solid #cfd4dc;border-radius:10px;font-size:14px;background:#fff}
+.title{font-size:18px;font-weight:800;margin:0 0 8px;color:var(--blue)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:14px;align-items:end}
+.segRow{display:flex;flex-direction:column;gap:8px}
+.input.seg{max-width:200px}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{border:1px solid #e7e9ef;border-radius:12px;padding:12px}
+.qty{display:flex;gap:8px;align-items:center}
+.qty input{width:110px;text-align:right;padding:8px 10px;border:1px solid #cfd4dc;border-radius:8px}
+.chip{display:inline-block;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:6px 10px;font-size:12px;margin-right:6px;background:#fff}
+.good{color:#05603a;background:#eafbf3;border:1px solid #bef5d0;border-radius:8px;padding:8px}
+.bad{color:#b42318;background:#fee4e2;border:1px solid #fecdca;border-radius:8px;padding:8px}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#475467;text-align:left;padding:8px 10px;background:#f3f7ff;border-top:1px solid var(--blue);border-bottom:1px solid var(--blue)}
+td{background:#fafafa;border:1px solid #eceef4;border-left:none;border-right:none;padding:10px;border-radius:10px}
+td:first-child{border-left:1px solid #eceef4;border-top-left-radius:10px;border-bottom-left-radius:10px}
+td:last-child{border-right:1px solid #eceef4;border-top-right-radius:10px;border-bottom-right-radius:10px;text-align:right}
+tfoot td{background:#fff;font-weight:700;border:none;padding:8px 10px}
+.export-bar{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.print-hide{}
+@media (max-width:980px){ .row{grid-template-columns:1fr} .kv{grid-template-columns:1fr 1fr} .grid{grid-template-columns:1fr} }
+@media print{ .print-hide{display:none !important} body{background:#fff} .card{box-shadow:none;border:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="quote">
+    <div class="header">
+      <div class="left">
+        <img class="logo" src="https://ndrelectric.com/themes/ndr/assets/images/logos/NDR_logo_grey.png" alt="NDR">
+        <div class="small">
+          <strong>NDR Lighting</strong> • USA: 244 River St, Oneonta, NY • Canada: 2001 des Sources #102, Montréal, QC •
+          <a href="https://ndrelectric.com/contact" target="_blank">ndrelectric.com/contact</a>
+        </div>
+      </div>
+      <div class="small" style="display:flex;gap:12px;align-items:center">
+        <strong>Quote</strong> — No Pricing
+      </div>
+    </div>
+    <div class="kv" style="margin-top:8px">
+      <div><div class="label">Customer</div><input id="qCustomer" class="input" placeholder="Company / Contact"></div>
+      <div><div class="label">Prepared by</div><input id="qPrepared" class="input" placeholder="Your name"></div>
+      <div><div class="label">Reference</div><input id="qRef" class="input" placeholder="Project / PO / Note"></div>
+      <div><div class="label">Date</div><input id="qDate" class="input" placeholder="Auto" disabled></div>
+    </div>
+    <div id="qTags" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card" id="controls"></div>
+  <div class="card" id="bags"></div>
+  <div class="card" id="accessories"></div>
+  <div class="card" id="drivers"></div>
+  <div class="card" id="bom"></div>
+</div>
+
+<script>
+'use strict';
+function $(id){return document.getElementById(id);}
+const TAPES={
+ "TL200-RGB-24V":{series:"200 SERIES (RGB + Tunable White)",group:"TL200",cct:"24V",watts_per_ft:3.7,reel_ft:16.4,bag_ft:[16.4],max_run:25.6,accessories:["TL-CTT-6-12","TL-CTW6-6-12","TL-CJOIN6-6-12","TL-EXT20FT-6-12","TL-WIFI-CTLR","TL-RGBCCT-RMT","TL-RGB-CTLR"],drivers:true},
+ "TL170-UL24V-27K":{series:"170 SERIES (Ultra-Long)",group:"TL170",cct:"27K",watts_per_ft:1.9,reel_ft:49.2,bag_ft:[49.2],max_run:49.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL170-UL24V-3K":{series:"170 SERIES (Ultra-Long)",group:"TL170",cct:"3K",watts_per_ft:1.9,reel_ft:49.2,bag_ft:[49.2],max_run:49.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL170-UL24V-4K":{series:"170 SERIES (Ultra-Long)",group:"TL170",cct:"4K",watts_per_ft:1.9,reel_ft:49.2,bag_ft:[49.2],max_run:49.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL170-UL24V-5K":{series:"170 SERIES (Ultra-Long)",group:"TL170",cct:"5K",watts_per_ft:1.9,reel_ft:49.2,bag_ft:[49.2],max_run:49.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL350-24V-27K":{series:"350 SERIES",group:"TL350",cct:"27K",watts_per_ft:2.9,reel_ft:16.4,bag_ft:[16.4,100],max_run:26.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL350-24V-3K":{series:"350 SERIES",group:"TL350",cct:"3K",watts_per_ft:2.9,reel_ft:16.4,bag_ft:[16.4,100],max_run:26.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL350-24V-4K":{series:"350 SERIES",group:"TL350",cct:"4K",watts_per_ft:2.9,reel_ft:16.4,bag_ft:[16.4,100],max_run:26.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL350-24V-5K":{series:"350 SERIES",group:"TL350",cct:"5K",watts_per_ft:2.9,reel_ft:16.4,bag_ft:[16.4,100],max_run:26.2,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL600-24V-3K":{series:"600 SERIES",group:"TL600",cct:"3K",watts_per_ft:5.1,reel_ft:16.4,bag_ft:[16.4,100],max_run:16.4,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL600-24V-4K":{series:"600 SERIES",group:"TL600",cct:"4K",watts_per_ft:5.1,reel_ft:16.4,bag_ft:[16.4,100],max_run:16.4,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL360-COB24V-27K":{series:"360 SERIES (COB)",group:"TL360",cct:"27K",watts_per_ft:4.6,reel_ft:16.4,bag_ft:[16.4,100],max_run:16.4,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL360-COB24V-3K":{series:"360 SERIES (COB)",group:"TL360",cct:"3K",watts_per_ft:4.6,reel_ft:16.4,bag_ft:[16.4,100],max_run:16.4,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL360-COB24V-4K":{series:"360 SERIES (COB)",group:"TL360",cct:"4K",watts_per_ft:4.6,reel_ft:16.4,bag_ft:[16.4,100],max_run:16.4,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL210-COB24V-3K":{series:"210 SERIES (Long COB)",group:"TL210",cct:"3K",watts_per_ft:1.9,reel_ft:32.8,bag_ft:[32.8,98.4],max_run:32.8,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL210-COB24V-4K":{series:"210 SERIES (Long COB)",group:"TL210",cct:"4K",watts_per_ft:1.9,reel_ft:32.8,bag_ft:[32.8,98.4],max_run:32.8,accessories:["TL-DUAL-2-10","TL-STB-2-10","TL-STT-2-10","TL-STW8-2-10","TL-SJOIN8-2-10","TL-SLTT-2-10","TL-EXT6FT-2-10"],drivers:true},
+ "TL260-COBIP67-3K":{series:"260 SERIES (COB IP67)",group:"TL260",cct:"3K",watts_per_ft:3.0,reel_ft:16.4,bag_ft:[16.4],max_run:16.4,accessories:["TL-EC-COB67","TL-WL6FT-COB","TL-JOIN12-COB67","TL-CLIP-COB67"],drivers:true},
+ "TL260-COBIP67-4K":{series:"260 SERIES (COB IP67)",group:"TL260",cct:"4K",watts_per_ft:3.0,reel_ft:16.4,bag_ft:[16.4],max_run:16.4,accessories:["TL-EC-COB67","TL-WL6FT-COB","TL-JOIN12-COB67","TL-CLIP-COB67"],drivers:true},
+ "TL290-IP67-27K":{series:"290 SERIES (Wet IP67)",group:"TL290",cct:"27K",watts_per_ft:2.9,reel_ft:26.2,bag_ft:[26.2],max_run:26.2,accessories:["TL290-EC","TL290-WL6FT","TL290-JOIN12","TL290-CLIP"],drivers:true},
+ "TL290-IP67-3K":{series:"290 SERIES (Wet IP67)",group:"TL290",cct:"3K",watts_per_ft:2.9,reel_ft:26.2,bag_ft:[26.2],max_run:26.2,accessories:["TL290-EC","TL290-WL6FT","TL290-JOIN12","TL290-CLIP"],drivers:true},
+ "TL290-IP67-4K":{series:"290 SERIES (Wet IP67)",group:"TL290",cct:"4K",watts_per_ft:2.9,reel_ft:26.2,bag_ft:[26.2],max_run:26.2,accessories:["TL290-EC","TL290-WL6FT","TL290-JOIN12","TL290-CLIP"],drivers:true},
+ "TL150-24V-RGBW":{series:"150 SERIES (NeonFlex RGBW 15×15)",group:"TL150",cct:"RGBW",watts_per_ft:4.6,reel_ft:16.4,bag_ft:[16.4],max_run:16.4,accessories:["TL-EC24V-1515","TL-WL6-1515","TL-JOIN6-1515","TL-CLIP-1515","TL-WIFI-CTLR","TL-RGBW-RMT"],drivers:true},
+ "TL400-120V-3K":{series:"400 SERIES (120V Driverless)",group:"TL400",cct:"3K",watts_per_ft:4.5,reel_ft:30,bag_ft:[30,100],max_run:100,accessories:["TL-CLIP120V","TL-EC120V","TL-WL120V-2FT"],drivers:false},
+ "TL400-120V-4K":{series:"400 SERIES (120V Driverless)",group:"TL400",cct:"4K",watts_per_ft:4.5,reel_ft:30,bag_ft:[30,100],max_run:100,accessories:["TL-CLIP120V","TL-EC120V","TL-WL120V-2FT"],drivers:false}
+};
+const ACC_DESC={"TL-DUAL-2-10":"2-Pin Screw — Dual Tape/Wire — 5 pcs/Kit","TL-STB-2-10":"2-Pin Screw — Tape → Terminal — 5 pcs/Kit","TL-STT-2-10":"2-Pin Screw — Tape → Tape — 5 pcs/Kit","TL-STW8-2-10":"2-Pin Screw — To 8\" Wire — 5 pcs/Kit","TL-SJOIN8-2-10":"2-Pin Screw — Tape→Tape + 8\" Wire — 5 pcs/Kit","TL-SLTT-2-10":"2-Pin Screw — 90° Corner — 5 pcs/Kit","TL-EXT6FT-2-10":"2-Pin — 6 ft Wire — 1 pc/Bag","TL-CTT-6-12":"6-Pin — Tape→Tape — 10 pcs/Kit","TL-CTW6-6-12":"6-Pin — To 6\" Wire — 10 pcs/Kit","TL-CJOIN6-6-12":"6-Pin — Tape→Tape w/ Wire — 10 pcs/Kit","TL-EXT20FT-6-12":"6-Pin — 20 ft Extension — 1 pc/Bag","TL-EC-COB67":"Silicone End Cap — TL260 — 5 pcs/Kit","TL-WL6FT-COB":"Wire Lead 6 ft — TL260 — 1 pc/Bag","TL-JOIN12-COB67":"Tape→Tape 12\" Wire — TL260 — 1 pc/Bag","TL-CLIP-COB67":"Silicone Clips — TL260 — 5 pcs + screws/Bag","TL290-EC":"End Cap — TL290 — 5 pcs/Bag","TL290-WL6FT":"Wire Lead 6 ft — TL290 — 1 pc/Bag","TL290-JOIN12":"Tape→Tape 12\" Wire — TL290 — 1 pc/Bag","TL290-CLIP":"Clips — 5 pcs/Bag","TL-EC24V-1515":"End Cap — NeonFlex 1515 — 1 pc/Bag","TL-WL6-1515":"Wire Lead 6\" — NeonFlex 1515 — 1 pc/Bag","TL-JOIN6-1515":"Tape→Tape 6\" Wire — 1515 — 1 pc/Bag","TL-CLIP-1515":"Clips — 5 pcs + screws/Bag","TL-CLIP120V":"Mounting clips — 120V — 10 pcs/Kit","TL-EC120V":"End Cap — 120V — 5 pcs/Kit","TL-WL120V-2FT":"End Cap w/ 24\" Wire — 120V — 1 pc/Bag","TL-WIFI-CTLR":"WiFi/RF Controller — TL150/TL200","TL-RGBW-RMT":"RGBW RF Remote — TL150","TL-RGBCCT-RMT":"RGBCCT RF Remote — TL200","TL-RGB-CTLR":"RGB + Tunable Controller + Remote — TL200"};
+const DRIVERS={"TLD24V-25W":25,"TLD24V-30W":30,"TLD24V-60W":60,"TLD24V-96W":96,"TLD24V-192W":192,"TLD24V-288W":288,"TLD24V-MINI-60W":60,"TLD24V-MINI-96W":96,"TLDDIM24V-60W":60,"TLDDIM24V-96W":96,"TLDDIM24V-160W":160};
+const DRIVERS_ORDER=Object.keys(DRIVERS);
+const sel={tape:Object.keys(TAPES)[0],segs:[10],bags:{},acc:{},drv:{}};
+
+function totalLength(){return sel.segs.reduce((a,b)=>a+(parseFloat(b)||0),0);}
+function wattsNeeded(){const t=TAPES[sel.tape];return t.watts_per_ft*totalLength();}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+function renderQuoteTop(){
+  $('qDate').value=new Date().toLocaleDateString();
+  const t=TAPES[sel.tape];
+  $('qTags').innerHTML=[
+    `Model: ${t.series} — ${sel.tape}`,
+    `CCT: ${t.cct}`,
+    `Reel(s): ${t.bag_ft.join('/') } ft`,
+    `Max run: ${t.max_run} ft`
+  ].map(x=>`<span class="chip">${x}</span>`).join('');
+}
+
+function renderControls(){
+  const c=$('controls');
+  const tapeOpts=Object.keys(TAPES)
+    .map(k=>`<option value="${k}" ${sel.tape===k?'selected':''}>${TAPES[k].series} — ${k}</option>`).join('');
+  const segInputs=sel.segs.map((v,i)=>`<input type="number" class="input seg" data-i="${i}" min="0" step="0.1" value="${v}">`).join('');
+  const t=TAPES[sel.tape];
+  c.innerHTML=`
+<div class="title">Model & Segments</div>
+<div class="row">
+  <div><div class="label">Tape</div><select id="tapeSel" class="select">${tapeOpts}</select></div>
+  <div>
+    <div class="label">Segments (ft)</div>
+    <div class="segRow" id="segRow">${segInputs}</div>
+    <div style="display:flex;gap:8px;margin-top:8px" class="print-hide">
+      <button class="btn" id="addSeg">+ Add segment</button>
+      <button class="btn" id="clearSeg">Clear</button>
+    </div>
+  </div>
+  <div>
+    <div class="label">Selected tape specs</div>
+    <div class="small">Watts/ft: <strong>${t.watts_per_ft}</strong></div>
+    <div class="small">Max run: <strong>${t.max_run} ft</strong></div>
+    <div class="small">Bag sizes: <strong>${t.bag_ft.join(' / ')} ft</strong></div>
+  </div>
+</div>`;
+  $('tapeSel').onchange=(e)=>{sel.tape=e.target.value;renderQuoteTop();renderBags();renderAccessories();renderDrivers();renderBOM();};
+  $('addSeg').onclick=()=>{sel.segs.push(0);renderControls();renderBOM();renderBags();renderDrivers();};
+  $('clearSeg').onclick=()=>{sel.segs=[0];renderControls();renderBOM();renderBags();renderDrivers();};
+  c.querySelectorAll('.seg').forEach(inp=>{
+    inp.addEventListener('input',(e)=>{
+      const i=parseInt(e.target.dataset.i,10);
+      sel.segs[i]=parseFloat(e.target.value||0);
+      renderBOM();renderBagStatusOnly();renderDriverStatusOnly();
+    });
+  });
+}
+
+function renderBags(){
+  const t=TAPES[sel.tape];
+  const tiles=t.bag_ft.map(ft=>{
+    const qty=sel.bags[ft]||0;
+    return `<div class="tile"><div style="font-weight:700">${ft} ft bag</div>
+      <div class="qty"><span>Qty</span><input type="number" min="0" step="1" value="${qty}" data-bag="${ft}"></div></div>`;
+  }).join('');
+  $('bags').innerHTML=`<div class="title">Bags</div><div class="grid">${tiles}</div><div id="bagStatus" style="margin-top:8px"></div>`;
+  document.querySelectorAll('input[data-bag]').forEach(inp=>{
+    inp.addEventListener('input',(e)=>{sel.bags[e.target.dataset.bag]=parseInt(e.target.value||0);renderBOM();renderBagStatusOnly();});
+  });
+  renderBagStatusOnly();
+}
+function renderBagStatusOnly(){
+  const len=totalLength();
+  const selectedFt=Object.entries(sel.bags).reduce((s,[ft,qty])=>s+parseFloat(ft)*qty,0);
+  const el=$('bagStatus'); if(!el)return;
+  el.innerHTML=len>0?(selectedFt>=len?`<div class="good">Selected ${selectedFt.toFixed(1)} ft ≥ Required ${len.toFixed(1)} ft • OK</div>`:`<div class="bad">Selected ${selectedFt.toFixed(1)} ft &lt; Required ${len.toFixed(1)} ft • Add more bags</div>`):`<div class="small">Enter segment lengths to compute required footage.</div>`;
+}
+
+function renderAccessories(){
+  const t=TAPES[sel.tape];
+  const tiles=t.accessories.map(code=>{
+    const qty=sel.acc[code]||0,desc=ACC_DESC[code]||code;
+    return `<div class="tile"><div style="font-weight:700">${code}</div>
+      <div class="small">${desc}</div>
+      <div class="qty"><span>Qty</span><input type="number" min="0" step="1" value="${qty}" data-acc="${code}"></div></div>`;
+  }).join('');
+  $('accessories').innerHTML=`<div class="title">Accessories (filtered to ${sel.tape})</div><div class="grid">${tiles}</div>`;
+  document.querySelectorAll('input[data-acc]').forEach(inp=>{
+    inp.addEventListener('input',(e)=>{sel.acc[e.target.dataset.acc]=parseInt(e.target.value||0);renderBOM();});
+  });
+}
+
+function renderDrivers(){
+  const t=TAPES[sel.tape];
+  if(!t.drivers){$('drivers').innerHTML=`<div class="title">Drivers</div><div class="small">Not required for TL400 (120V driverless).</div>`;return;}
+  const tiles=Object.keys(DRIVERS).map(code=>{
+    const qty=sel.drv[code]||0;
+    return `<div class="tile"><div style="font-weight:700">${code}</div>
+      <div class="small">${DRIVERS[code]} W</div>
+      <div class="qty"><span>Qty</span><input type="number" min="0" step="1" value="${qty}" data-drv="${code}"></div></div>`;
+  }).join('');
+  $('drivers').innerHTML=`<div class="title">Drivers</div><div class="grid">${tiles}</div><div id="drvStatus" style="margin-top:8px"></div>`;
+  document.querySelectorAll('input[data-drv]').forEach(inp=>{
+    inp.addEventListener('input',(e)=>{sel.drv[e.target.dataset.drv]=parseInt(e.target.value||0);renderBOM();renderDriverStatusOnly();});
+  });
+  renderDriverStatusOnly();
+}
+function renderDriverStatusOnly(){
+  const need=Math.ceil(wattsNeeded());
+  const have=Object.entries(sel.drv).reduce((s,[code,qty])=>s+DRIVERS[code]*qty,0);
+  const el=$('drvStatus'); if(!el)return;
+  el.innerHTML=need>0?(have>=need?`<div class="good">Selected ${have} W ≥ Required ${need} W • OK</div>`:`<div class="bad">Selected ${have} W &lt; Required ${need} W • Add drivers</div>`):`<div class="small">Enter segment lengths to compute required wattage.</div>`;
+}
+
+function renderBOM(){
+  let rows=[];
+  const t=TAPES[sel.tape];
+  for(const [ft,qty] of Object.entries(sel.bags)){if(!qty)continue;rows.push(`<tr><td>Bags</td><td>${ft} ft bag — ${t.series} (${t.group})</td><td>${qty}</td></tr>`);}
+  for(const [code,qty] of Object.entries(sel.acc)){if(!qty)continue;rows.push(`<tr><td>Accessories</td><td>${code} — ${escapeHTML(ACC_DESC[code]||code)}</td><td>${qty}</td></tr>`);}
+  for(const [code,qty] of Object.entries(sel.drv)){if(!qty)continue;rows.push(`<tr><td>Drivers</td><td>${code} (${DRIVERS[code]} W)</td><td>${qty}</td></tr>`);}
+  $('bom').innerHTML=`<div class="title">Bill of Materials — No Pricing</div>
+  <table>
+    <thead><tr><th>Category</th><th>Item</th><th>Qty</th></tr></thead>
+    <tbody>${rows.join('')||'<tr><td colspan="3" style="text-align:center;background:#fff">No items yet.</td></tr>'}</tbody>
+  </table>
+  <div class="export-bar print-hide"><button class="btn" id="exportBtn">Export Quote (PDF)</button></div>`;
+  $('exportBtn')?.addEventListener('click',()=>exportQuoteOnly());
+}
+
+function exportQuoteOnly(){
+  const t=TAPES[sel.tape];
+  const totalLen=totalLength();
+  const needW=Math.ceil(wattsNeeded());
+  const lines=[];
+  for(const [ft,qty] of Object.entries(sel.bags)){if(!qty)continue;lines.push(['Bags',`${ft} ft bag — ${t.series} (${t.group})`,qty]);}
+  for(const [code,qty] of Object.entries(sel.acc)){if(!qty)continue;lines.push(['Accessories',`${code} — ${ACC_DESC[code]||code}`,qty]);}
+  for(const [code,qty] of Object.entries(sel.drv)){if(!qty)continue;lines.push(['Drivers',`${code} (${DRIVERS[code]} W)`,qty]);}
+
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Quote</title>
+  <style>:root{--blue:#0046AD;--ink:#111827}body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fff;margin:40px}.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{height:42px}.h1{font-size:28px;color:var(--blue);font-weight:800;margin:0}.muted{color:#6b7280;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(240px,1fr));gap:10px;margin:12px 0 16px}.chip{display:inline-block;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:6px 10px;font-size:12px;margin-right:6px;background:#fff}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:8px 10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:13px}th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);border-bottom:2px solid var(--blue)}</style>
+  </head><body>
+  <div class="top"><div><img class="logo" src="https://ndrelectric.com/themes/ndr/assets/images/logos/NDR_logo_grey.png" alt="NDR"><div class="muted" style="margin-top:6px">NDR Lighting USA — 244 River Street, Oneonta, NY 13820<br>NDR Lighting Canada — 2001 des Sources, Suite 102, Montréal, QC H9R 5Z4<br>1 855 739 8228 • ndrelectric.com/contact</div></div><div style="text-align:right"><div class="h1">Quote</div><div class="muted">${new Date().toLocaleDateString()} • No Pricing</div></div></div>
+  <div class="grid"><div><div class="muted">Customer</div><div>${escapeHTML(($('qCustomer').value||''))}</div></div><div><div class="muted">Prepared by</div><div>${escapeHTML(($('qPrepared').value||''))}</div></div><div><div class="muted">Reference</div><div>${escapeHTML(($('qRef').value||''))}</div></div><div><div class="muted">Model</div><div>${escapeHTML(sel.tape)} — ${escapeHTML(t.series)} — ${escapeHTML(t.cct)}</div></div></div>
+  <div class="muted" style="margin:8px 0 2px">Specs</div><div><span class="chip">Total length: ${totalLen.toFixed(1)} ft</span><span class="chip">Power: ${needW} W</span><span class="chip">Reels: ${t.bag_ft.join('/')} ft</span><span class="chip">Max run: ${t.max_run} ft</span></div>
+  <table><thead><tr><th>Category</th><th>Item</th><th>Qty</th></tr></thead><tbody>${lines.map(r=>`<tr><td>${r[0]}</td><td>${escapeHTML(r[1])}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+  </body></html>`;
+  const w=window.open('about:blank','_blank');
+  w.document.open(); w.document.write(html); w.document.close(); w.focus(); w.print();
+  const ymd=new Date().toISOString().slice(0,10).replace(/-/g,''); document.title=`NDR_Quote_NoPrice_${sel.tape}_${Math.round(totalLen)}ft_${ymd}`; setTimeout(()=>{document.title='NDR Tape Light Sizer v32 — No Pricing';},400);
+}
+
+function renderAll(){renderQuoteTop();renderControls();renderBags();renderAccessories();renderDrivers();renderBOM();}
+renderAll();
+</script>
+</body>
+</html>
